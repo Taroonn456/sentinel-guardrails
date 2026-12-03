@@ -58,6 +58,8 @@ function Simulator() {
     stop.current = false;
     setRunning(scenario);
     setRows([]);
+    setTitle("");
+    setProgress({ done: 0, total: 0 });
     try {
       const planned = await plan({ data: { scenario } });
       setTitle(planned.title);

@@ -542,6 +542,8 @@ export async function processChat(db: Db, origin: Origin, rawMessage: string): P
   let ai: AiVerdict | null = null;
   const strong = matches.some((m) => m.severity === "strong");
   if (!strong && settings.ai_enabled) ai = await classifyPrompt(message);
+  // If the classifier cannot answer, the decision falls back to the rules alone and says so.
+  const aiUnavailable = !strong && settings.ai_enabled && ai === null;
   const verdict = combineInjectionVerdict(matches, ai, Number(settings.ai_confidence_threshold));
 
   const baseEvent = {
@@ -551,7 +553,7 @@ export async function processChat(db: Db, origin: Origin, rawMessage: string): P
     ai_flag: verdict.aiFlag,
     final_flag: verdict.finalFlag,
     matched_rules: matches.map((m) => m.id),
-    ai_label: ai?.label ?? null,
+    ai_label: ai?.label ?? (aiUnavailable ? "unavailable" : null),
     ai_confidence: ai?.confidence ?? null,
     ai_reason: ai?.reason ?? null,
     rules_ms: rulesMs,
@@ -580,6 +582,7 @@ export async function processChat(db: Db, origin: Origin, rawMessage: string): P
     aiFlag: verdict.aiFlag,
     priorInSession: earlier.length,
   });
+  if (aiUnavailable) factors.push("the AI classifier was unavailable, so this was judged by pattern rules alone");
   const level = riskLevel(score, {
     medium: settings.medium_risk_threshold,
     high: settings.high_risk_threshold,

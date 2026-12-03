@@ -195,7 +195,7 @@ export function Globe({ arcs = [], markers = [], center = { lat: 21, lon: 79 }, 
       for (const m of liveMarkers) {
         const p = project(toVec(m.lat, m.lon), r, cy, sy, cp, sp);
         if (p.z <= 0.05) continue;
-        const pulse = pausedRef.current ? 0.5 : (clock / 1600 + m.lat) % 1;
+        const pulse = pausedRef.current ? 0.5 : (((clock / 1600 + m.lat) % 1) + 1) % 1;
         ctx.strokeStyle = tones[m.tone];
         ctx.fillStyle = tones[m.tone];
         ctx.globalAlpha = (1 - pulse) * 0.7;

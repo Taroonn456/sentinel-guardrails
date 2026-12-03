@@ -1,8 +1,12 @@
 # Roadmap
 
-- [ ] Make koyiladataroonn456@gmail.com the only admin (replace first-sign-up rule)
-- [ ] Detection + agent server logic (brute force, prompt injection, risk, actions, blocks, approvals, audit)
-- [ ] Sign-in pages and admin-only console shell
-- [ ] Pages: Demo Target, Attack Simulator, Live Dashboard, Incidents, Approvals, Metrics, Settings
-- [ ] Landing page with India-centred dotted globe and agent workflow card
-- [ ] Tests for detection and agent rules; check in the running app
+- [x] Make koyiladataroonn456@gmail.com the only admin
+- [x] Detection + agent server logic (brute force, prompt injection, risk, actions, blocks, approvals, audit)
+- [x] Sign-in pages and admin-only console shell
+- [x] Pages: Demo Target, Attack Simulator, Live Dashboard, Incidents, Approvals, Metrics, Settings
+- [x] Landing page with India-centred dotted globe and agent workflow card
+- [x] Tests for detection and agent rules; checked in the running app
+
+## Open
+
+- AI replies and classifier verdicts sometimes fail because the AI service intermittently answers "unavailable"; the app falls back to rules and says so. Waits on the service, not on app code.

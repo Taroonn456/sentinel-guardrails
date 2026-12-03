@@ -6,6 +6,7 @@
 - [x] Pages: Demo Target, Attack Simulator, Live Dashboard, Incidents, Approvals, Metrics, Settings
 - [x] Landing page with India-centred dotted globe and agent workflow card
 - [x] Tests for detection and agent rules; checked in the running app
+- [ ] GreenOps module: jobs, forecast cache, scheduler, four pages, grouped sidebar, scheduled check
 
 ## Open
 

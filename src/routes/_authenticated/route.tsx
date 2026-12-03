@@ -3,12 +3,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   BarChart3,
+  CalendarClock,
   CheckSquare,
   Crosshair,
+  Leaf,
+  LineChart,
   LogOut,
   Settings as SettingsIcon,
   ShieldAlert,
   Swords,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,14 +32,46 @@ export const Route = createFileRoute("/_authenticated")({
   component: ConsoleLayout,
 });
 
-const NAV: { to: "/dashboard" | "/demo" | "/simulator" | "/incidents" | "/approvals" | "/metrics" | "/settings"; label: string; short: string; icon: LucideIcon }[] = [
-  { to: "/dashboard", label: "Live Dashboard", short: "Live", icon: Activity },
-  { to: "/demo", label: "Demo Target", short: "Demo", icon: Crosshair },
-  { to: "/simulator", label: "Attack Simulator", short: "Simulate", icon: Swords },
-  { to: "/incidents", label: "Incidents", short: "Incidents", icon: ShieldAlert },
-  { to: "/approvals", label: "Approvals", short: "Approvals", icon: CheckSquare },
-  { to: "/metrics", label: "Metrics", short: "Metrics", icon: BarChart3 },
-  { to: "/settings", label: "Settings", short: "Settings", icon: SettingsIcon },
+type NavItem = {
+  to:
+    | "/dashboard"
+    | "/demo"
+    | "/simulator"
+    | "/incidents"
+    | "/approvals"
+    | "/metrics"
+    | "/settings"
+    | "/pipeline-jobs"
+    | "/carbon-forecast"
+    | "/schedule"
+    | "/savings";
+  label: string;
+  short: string;
+  icon: LucideIcon;
+};
+
+const NAV_GROUPS: { name: string; items: NavItem[] }[] = [
+  {
+    name: "SafeGuard",
+    items: [
+      { to: "/dashboard", label: "Live Dashboard", short: "Live", icon: Activity },
+      { to: "/demo", label: "Demo Target", short: "Demo", icon: Crosshair },
+      { to: "/simulator", label: "Attack Simulator", short: "Simulate", icon: Swords },
+      { to: "/incidents", label: "Incidents", short: "Incidents", icon: ShieldAlert },
+      { to: "/approvals", label: "Approvals", short: "Approvals", icon: CheckSquare },
+      { to: "/metrics", label: "Metrics", short: "Metrics", icon: BarChart3 },
+      { to: "/settings", label: "Settings", short: "Settings", icon: SettingsIcon },
+    ],
+  },
+  {
+    name: "GreenOps",
+    items: [
+      { to: "/pipeline-jobs", label: "Pipeline Jobs", short: "Jobs", icon: Workflow },
+      { to: "/carbon-forecast", label: "Carbon Forecast", short: "Forecast", icon: LineChart },
+      { to: "/schedule", label: "Schedule", short: "Schedule", icon: CalendarClock },
+      { to: "/savings", label: "Savings", short: "Savings", icon: Leaf },
+    ],
+  },
 ];
 
 function useSignOut() {
@@ -82,23 +118,28 @@ function AdminShell({ email, onSignOut }: { email: string; onSignOut: () => void
         <Link to="/" className="px-2 py-1">
           <Logo />
         </Link>
-        <nav className="mt-8 grid gap-1" aria-label="Console">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
-              activeProps={{ className: "bg-sidebar-accent text-foreground shadow-[inset_2px_0_0_var(--primary)]" }}
-            >
-              <item.icon className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {item.to === "/approvals" && pending > 0 ? (
-                <span className="rounded-full bg-warning px-1.5 font-mono text-[10px] font-semibold text-primary-foreground">{pending}</span>
-              ) : null}
-            </Link>
+        <nav className="mt-8 grid min-h-0 gap-5 overflow-y-auto" aria-label="Console">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.name} role="group" aria-label={group.name} className="grid gap-1">
+              <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{group.name}</p>
+              {group.items.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                  activeProps={{ className: "bg-sidebar-accent text-foreground shadow-[inset_2px_0_0_var(--primary)]" }}
+                >
+                  <item.icon className="size-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {item.to === "/approvals" && pending > 0 ? (
+                    <span className="rounded-full bg-warning px-1.5 font-mono text-[10px] font-semibold text-primary-foreground">{pending}</span>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
-        <div className="mt-auto rounded-xl border border-border p-3">
+        <div className="mt-auto shrink-0 rounded-xl border border-border p-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Admin</p>
           <p className="mt-1 truncate text-sm" title={email}>{email}</p>
           <Button variant="ghost" size="sm" className="mt-2 w-full justify-start px-2" onClick={onSignOut}>
@@ -125,19 +166,23 @@ function AdminShell({ email, onSignOut }: { email: string; onSignOut: () => void
         aria-label="Console"
         className="glass fixed inset-x-3 bottom-3 z-40 flex gap-1 overflow-x-auto rounded-full p-1.5 lg:hidden"
       >
-        {NAV.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="relative flex min-w-[4.25rem] flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] text-muted-foreground transition-colors"
-            activeProps={{ className: "bg-foreground/10 text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/18%)]" }}
-          >
-            <item.icon className="size-4" />
-            {item.short}
-            {item.to === "/approvals" && pending > 0 ? (
-              <span className="absolute right-3 top-1 size-2 rounded-full bg-warning" aria-label={`${pending} waiting`} />
-            ) : null}
-          </Link>
+        {NAV_GROUPS.map((group, index) => (
+          <div key={group.name} role="group" aria-label={group.name} className={"flex flex-1 gap-1" + (index > 0 ? " border-l border-border pl-1" : "")}>
+            {group.items.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="relative flex min-w-[4.25rem] flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] text-muted-foreground transition-colors"
+                activeProps={{ className: "bg-foreground/10 text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/18%)]" }}
+              >
+                <item.icon className="size-4" />
+                {item.short}
+                {item.to === "/approvals" && pending > 0 ? (
+                  <span className="absolute right-3 top-1 size-2 rounded-full bg-warning" aria-label={`${pending} waiting`} />
+                ) : null}
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
     </div>

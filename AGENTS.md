@@ -40,5 +40,9 @@ use the editor.
 - The simulator only accepts step keys issued by `planSteps`; never add a target URL parameter. Why: it must only hit the built-in demo app.
 - The admin is assigned by a trigger matching the admin email on sign-up (`assign_admin_by_email`); change it with a migration, not in app code.
 - AI calls go through `@lovable.dev/ai-gateway` in `src/lib/guard/classifier.server.ts`; a provider jailbreak-filter refusal is treated as an "injection" verdict, not an error.
-- Console pages live under `src/routes/_authenticated/` (client-only); all query keys start with `"guard"` so the single live subscription can refresh them.
+- Console pages live under `src/routes/_authenticated/` (client-only). SafeGuard query keys start with `"guard"` so the single live subscription can refresh them; GreenOps keys start with `"greenops"` and refresh by polling.
+- GreenOps is a separate module: rules in `src/lib/greenops/policy.ts` (pure, tested by `src/test/greenops-policy.test.ts`), I/O in `src/lib/greenops/engine.server.ts`, whose functions take the database client to act as. Why: the same code serves the signed-in admin and the scheduled callback.
+- Only `src/routes/api/public/greenops/tick.ts` uses the service-role client, after `authenticateCronRequest`; GreenOps server functions use `context.supabase` and `requireAdmin` from `src/lib/require-admin.server.ts`. Why: a scheduled call has no signed-in user.
+- The start time of a job is chosen only by `planJob()`; savings are stored at planning time and always shown with the "estimated, based on forecast data" label (`EstimateNote`).
+- The carbon forecast is read through `loadForecast()`, which refreshes the `carbon_forecasts` cache and returns the last batch with `stale: true` when the service fails; never fetch the forecast API from the browser.
 - Dark theme only; status colours are the `success`/`warning`/`danger`/`info` tokens in `src/styles.css`.

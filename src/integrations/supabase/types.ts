@@ -191,6 +191,31 @@ export type Database = {
           },
         ]
       }
+      carbon_forecasts: {
+        Row: {
+          fetched_at: string
+          intensity: number
+          intensity_index: string | null
+          slot_end: string
+          slot_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          fetched_at?: string
+          intensity: number
+          intensity_index?: string | null
+          slot_end: string
+          slot_start: string
+        }
+        Update: {
+          fetched_at?: string
+          intensity?: number
+          intensity_index?: string | null
+          slot_end?: string
+          slot_start?: string
+        }
+        Relationships: []
+      }
       event_labels: {
         Row: {
           event_id: string
@@ -354,6 +379,106 @@ export type Database = {
         }
         Relationships: []
       }
+      job_runs: {
+        Row: {
+          baseline_co2_g: number | null
+          baseline_intensity: number | null
+          created_at: string
+          decision: string
+          finished_at: string | null
+          id: string
+          job_id: string
+          planned_co2_g: number | null
+          planned_end: string
+          planned_intensity: number | null
+          planned_start: string
+          reason: string
+          saved_co2_g: number | null
+          started_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          baseline_co2_g?: number | null
+          baseline_intensity?: number | null
+          created_at?: string
+          decision: string
+          finished_at?: string | null
+          id?: string
+          job_id: string
+          planned_co2_g?: number | null
+          planned_end: string
+          planned_intensity?: number | null
+          planned_start: string
+          reason: string
+          saved_co2_g?: number | null
+          started_at?: string | null
+        }
+        Update: {
+          baseline_co2_g?: number | null
+          baseline_intensity?: number | null
+          created_at?: string
+          decision?: string
+          finished_at?: string | null
+          id?: string
+          job_id?: string
+          planned_co2_g?: number | null
+          planned_end?: string
+          planned_intensity?: number | null
+          planned_start?: string
+          reason?: string
+          saved_co2_g?: number | null
+          started_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_runs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jobs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deadline: string
+          duration_minutes: number
+          energy_kwh: number
+          id: string
+          job_type: Database["public"]["Enums"]["pipeline_job_type"]
+          name: string
+          status: Database["public"]["Enums"]["pipeline_job_status"]
+          urgency: Database["public"]["Enums"]["pipeline_job_urgency"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deadline: string
+          duration_minutes: number
+          energy_kwh: number
+          id?: string
+          job_type: Database["public"]["Enums"]["pipeline_job_type"]
+          name: string
+          status?: Database["public"]["Enums"]["pipeline_job_status"]
+          urgency?: Database["public"]["Enums"]["pipeline_job_urgency"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deadline?: string
+          duration_minutes?: number
+          energy_kwh?: number
+          id?: string
+          job_type?: Database["public"]["Enums"]["pipeline_job_type"]
+          name?: string
+          status?: Database["public"]["Enums"]["pipeline_job_status"]
+          urgency?: Database["public"]["Enums"]["pipeline_job_urgency"]
+        }
+        Relationships: []
+      }
       settings: {
         Row: {
           agent_enabled: boolean
@@ -437,6 +562,9 @@ export type Database = {
         | "temporary_block"
         | "block_prompt"
         | "lock_session"
+      pipeline_job_status: "queued" | "running" | "completed"
+      pipeline_job_type: "hotfix" | "nightly_build" | "test_suite"
+      pipeline_job_urgency: "normal" | "urgent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -572,6 +700,9 @@ export const Constants = {
         "block_prompt",
         "lock_session",
       ],
+      pipeline_job_status: ["queued", "running", "completed"],
+      pipeline_job_type: ["hotfix", "nightly_build", "test_suite"],
+      pipeline_job_urgency: ["normal", "urgent"],
     },
   },
 } as const

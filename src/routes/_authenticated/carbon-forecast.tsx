@@ -148,7 +148,7 @@ function CarbonForecastPage() {
                   {view.windows.map((w) => (
                     <li key={w.start} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-success/25 bg-success/5 px-3 py-2">
                       <div className="min-w-0">
-                        <p className="truncate font-mono text-sm">
+                        <p className="font-mono text-sm">
                           {fmtDateTime(w.start)} – {fmtTime(w.end)}
                         </p>
                         <p className="text-xs text-muted-foreground">{Math.round((w.end - w.start) / 60_000)} minutes</p>

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/schedule")({
 });
 
 const DECISION: Record<string, { label: string; tone: Tone }> = {
-  immediate_urgent: { label: "ran immediately · urgent", tone: "danger" },
+  immediate_urgent: { label: "runs immediately", tone: "danger" },
   low_carbon_window: { label: "low-carbon window", tone: "success" },
   immediate_best: { label: "now is cleanest", tone: "success" },
   no_window_fits: { label: "no window fits", tone: "warning" },

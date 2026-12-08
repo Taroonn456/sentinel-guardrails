@@ -46,3 +46,4 @@ use the editor.
 - The start time of a job is chosen only by `planJob()`; savings are stored at planning time and always shown with the "estimated, based on forecast data" label (`EstimateNote`).
 - The carbon forecast is read through `loadForecast()`, which refreshes the `carbon_forecasts` cache and returns the last batch with `stale: true` when the service fails; never fetch the forecast API from the browser.
 - Dark theme only; status colours are the `success`/`warning`/`danger`/`info` tokens in `src/styles.css`.
+- `vercel.json` uses Vercel services mode; every service listed must have its folder in the repo, and a service that calls another reads the target URL from a binding env var, never a hardcoded host. Why: a service pointing at a missing folder fails the deploy.
